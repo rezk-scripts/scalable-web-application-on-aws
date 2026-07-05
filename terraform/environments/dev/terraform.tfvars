@@ -74,3 +74,7 @@ db_instance_class = "db.t4g.micro"
 db_username = "postgres"
 
 db_password = "ChangeThisToAStrongPassword123!"
+
+db_allocated_storage = 20
+
+db_backup_retention_period = 1
