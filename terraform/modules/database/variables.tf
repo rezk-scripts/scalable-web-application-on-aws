@@ -38,15 +38,15 @@ variable "db_password" {
 }
 
 variable "allocated_storage" {
-  type    = number
+  type = number
 
 }
 
 variable "instance_class" {
-  type    = string
+  type = string
 }
 
 variable "backup_retention_period" {
-  type    = number
+  type = number
 
 }

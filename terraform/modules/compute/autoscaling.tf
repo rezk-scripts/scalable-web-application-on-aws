@@ -9,10 +9,10 @@ resource "aws_autoscaling_group" "app" {
   vpc_zone_identifier = var.private_app_subnet_ids
 
   target_group_arns = [
-    var.target_group_arn
+    aws_lb_target_group.app.arn
   ]
-  
-  health_check_type = "ELB"
+
+  health_check_type         = "ELB"
   health_check_grace_period = 300
 
   launch_template {

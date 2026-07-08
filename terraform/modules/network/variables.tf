@@ -1,13 +1,13 @@
 variable "aws_region" {
-  type        = string
+  type = string
 }
 
 variable "project_name" {
-  type        = string
+  type = string
 }
 
 variable "environment" {
-  type        = string
+  type = string
 }
 
 #########################################
@@ -32,5 +32,5 @@ variable "subnets" {
     type = string
 
   }))
-  }
+}
 

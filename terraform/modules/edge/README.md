@@ -40,8 +40,6 @@ Implementing AWS WAF at the edge via Amazon CloudFront, rather than ALB, optimiz
 | Amazon Route 53 | Resolves the application domain and directs clients to CloudFront. |
 | Amazon CloudFront | Delivers cached content from edge locations and forwards dynamic requests to the origin. |
 | AWS WAF | Inspects HTTP requests and blocks malicious traffic based on managed rule sets. |
-| Application Load Balancer | Serves as the origin for dynamic application requests. |
-
 
 ## Content Delivery Strategy
 
