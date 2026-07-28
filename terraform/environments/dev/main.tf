@@ -30,6 +30,12 @@ module "edge" {
 
   source = "../../modules/edge"
 
+  providers = {
+    aws        = aws
+    aws.global = aws.global
+  }
+
+
   project_name = var.project_name
   environment  = var.environment
   alb_dns_name = module.compute.alb_dns_name

@@ -1,92 +1,156 @@
-# Edge Layer
+# Edge Module
 
-> Provides the public entry point to the application by delivering DNS resolution, content delivery, request routing, and application-layer protection.
+## Overview
+
+The Edge module provides the public entry point for the Scalable Web Application. It uses Amazon CloudFront to securely deliver content to users and AWS WAF to inspect incoming requests before they reach the application.
+
+This module is responsible for:
+
+* Deploying an Amazon CloudFront distribution
+* Configuring the Application Load Balancer (ALB) as the CloudFront origin
+* Enforcing HTTPS for viewer connections
+* Applying AWS WAF managed security rules
+* Exposing CloudFront outputs for use by other modules
+
+---
 
 ## Architecture
 
-           Users
-              │
-              ▼
-        Route 53
-              │
-              ▼
-         CloudFront
-          /       \
-     Static      Dynamic
-       │            │
-       ▼            ▼
-      S3           WAF
+```text
+                Internet
                     │
                     ▼
-                   ALB
+          Amazon CloudFront
+                    │
+             AWS WAF Web ACL
+                    │
+                    ▼
+ Application Load Balancer (Origin)
+                    │
+                    ▼
+          Amazon EC2 Auto Scaling
+```
 
+CloudFront acts as the application's public entry point. Requests are inspected by AWS WAF at AWS edge locations before being forwarded to the Application Load Balancer.
 
-![Edge Layer](../../../diagrams/edge-architecture.png)
-
-> **Figure 1.** Edge layer illustrating DNS resolution, content delivery, request filtering, and request forwarding to the application.
-
-### Overview
-
-The Edge layer serves as the public entry point to the application.
-
-Client requests are resolved through Amazon Route 53 and directed to an Amazon CloudFront distribution. CloudFront serves cached static content from edge locations when available and forwards dynamic requests to the Application Load Balancer. 
-
-Implementing AWS WAF at the edge via Amazon CloudFront, rather than ALB, optimizes costs by blocking malicious traffic before it reaches your backend, preventing expensive computing and data transfer charges. However, 
+---
 
 ## Components
 
-| Component | Purpose |
-|------------|----------|
-| Amazon Route 53 | Resolves the application domain and directs clients to CloudFront. |
-| Amazon CloudFront | Delivers cached content from edge locations and forwards dynamic requests to the origin. |
-| AWS WAF | Inspects HTTP requests and blocks malicious traffic based on managed rule sets. |
+### Amazon CloudFront
 
-## Content Delivery Strategy
+CloudFront provides:
 
-Amazon CloudFront improves application performance by serving cacheable content from AWS edge locations.
+* Global content delivery through AWS edge locations
+* HTTPS termination using the default CloudFront certificate
+* HTTP to HTTPS redirection
+* Response compression
+* Request forwarding to the Application Load Balancer
 
-Static assets such as images, CSS, JavaScript, and other static resources are delivered directly from the cache whenever possible, reducing latency and minimizing requests to the origin infrastructure.
-
-Requests that cannot be served from cache are forwarded to the Application Load Balancer.
-
-
-## Design Decisions
-
-### DNS Strategy
-
-Amazon Route 53 provides authoritative DNS services for the application domain.
-
-Alias records are used to direct traffic to the CloudFront distribution without requiring static IP addresses.
-
-This approach supports high availability while simplifying endpoint management.
-
-### Edge Caching
-
-Static assets are cached at CloudFront edge locations to reduce origin requests and improve application responsiveness.
-
-### Static and Dynamic Separation
-
-Static content is served directly from Amazon S3 while dynamic requests continue to the application layer, reducing backend workload and improving cache utilization.
+The distribution is configured for a dynamic web application. Caching is disabled using the AWS managed **Managed-CachingDisabled** cache policy to ensure users always receive current application responses.
 
 ---
 
-## Module Interface
+### AWS WAF
 
-### Key Inputs
+AWS WAF protects the application before requests reach the origin.
 
-N/A
+The following AWS Managed Rule Groups are enabled:
 
-### Key Outputs
+* AWSManagedRulesCommonRuleSet
+* AWSManagedRulesKnownBadInputsRuleSet
+* AWSManagedRulesAmazonIpReputationList
+* AWSManagedRulesAnonymousIpList
 
-N/A
+CloudWatch metrics and sampled requests are enabled for monitoring and troubleshooting.
 
 ---
 
-## Related Documentation
+## Request Flow
 
-| Document | Description |
-|----------|-------------|
-| [`../../../documentation/architecture/README.md`](../../../documentation/architecture/README.md) | Overall solution architecture and request lifecycle. |
-| [`../compute/README.md`](../compute/README.md) | Application infrastructure serving as the CloudFront origin. |
-| [`../security/README.md`](../security/README.md) | Security controls protecting the application. |
-| [`../networking/README.md`](../network/README.md) | Network infrastructure supporting the edge services. |
+1. A client sends a request to the CloudFront distribution.
+2. CloudFront redirects HTTP requests to HTTPS.
+3. AWS WAF evaluates the request against the configured managed rule groups.
+4. Approved requests are forwarded to the Application Load Balancer.
+5. The ALB routes the request to a healthy EC2 instance in the Auto Scaling Group.
+6. The application processes the request and returns the response through CloudFront.
+
+---
+
+## Inputs
+
+| Variable       | Description                                 |
+| -------------- | ------------------------------------------- |
+| `project_name` | Project name used for resource naming       |
+| `environment`  | Deployment environment (for example, `dev`) |
+| `alb_dns_name` | DNS name of the Application Load Balancer   |
+
+---
+
+## Outputs
+
+| Output                       | Description                                    |
+| ---------------------------- | ---------------------------------------------- |
+| `cloudfront_distribution_id` | CloudFront distribution ID                     |
+| `cloudfront_domain_name`     | Public CloudFront domain name                  |
+| `cloudfront_hosted_zone_id`  | Hosted Zone ID used for Route 53 Alias records |
+
+---
+
+## Files
+
+| File            | Purpose                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| `cloudfront.tf` | Creates the CloudFront distribution and configures origin, cache behavior, HTTPS, and request handling |
+| `waf.tf`        | Creates the AWS WAF Web ACL and managed rule groups                                                    |
+| `data.tf`       | Retrieves AWS-managed CloudFront cache and origin request policies                                     |
+| `locals.tf`     | Local values used throughout the module                                                                |
+| `variables.tf`  | Module input variables                                                                                 |
+| `outputs.tf`    | Module outputs                                                                                         |
+| `providers.tf`  | Required provider declarations and aliases                                                             |
+| `versions.tf`   | Terraform and provider version requirements                                                            |
+
+---
+
+## Validation
+
+After deployment, verify the following:
+
+* The CloudFront distribution status is **Deployed**.
+* The application is accessible using the CloudFront domain name.
+* HTTP requests are automatically redirected to HTTPS.
+* The AWS WAF Web ACL is associated with the CloudFront distribution.
+* The configured managed rule groups are active.
+* CloudWatch metrics and sampled requests are being collected.
+
+---
+
+## Security Considerations
+
+* HTTPS is enforced between clients and CloudFront.
+* AWS WAF inspects requests before they reach the application.
+* CloudFront serves as the intended public entry point for the application.
+* AWS-managed rule groups provide baseline protection against common web attacks and known malicious traffic.
+
+---
+
+## Current Limitations
+
+To keep the project simple and cost-effective:
+
+* The default CloudFront certificate (`*.cloudfront.net`) is used instead of a custom domain and ACM certificate.
+* Communication between CloudFront and the Application Load Balancer uses HTTP because the ALB does not currently have an HTTPS listener or ACM certificate.
+* The Application Load Balancer remains internet-facing for testing purposes. In a production environment, direct access to the ALB should be restricted so that CloudFront is the only public entry point.
+
+---
+
+## Future Improvements
+
+Potential production enhancements include:
+
+* Configure a custom domain with Amazon Route 53.
+* Attach an ACM certificate to the Application Load Balancer and enable HTTPS between CloudFront and the origin.
+* Restrict inbound access to the ALB so only CloudFront can communicate with it.
+* Add separate cache behaviors for static content stored in Amazon S3.
+* Introduce CloudFront Functions or Lambda@Edge for edge-side request processing.
+* Implement Origin Access Control (OAC) if static assets are moved to Amazon S3.

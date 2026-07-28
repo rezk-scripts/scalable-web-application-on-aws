@@ -32,3 +32,11 @@ output "autoscaling_group_name" {
 #  description = "CloudFront distribution domain name."
 #  value       = module.edge.cloudfront_domain_name
 # }
+
+output "application_url" {
+
+  description = "Application URL."
+
+  value = "https://${module.edge.cloudfront_domain_name}"
+
+}

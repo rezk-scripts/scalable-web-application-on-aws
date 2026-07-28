@@ -4,6 +4,8 @@ resource "aws_cloudfront_distribution" "main" {
 
   is_ipv6_enabled = true
 
+  web_acl_id = aws_wafv2_web_acl.main.arn
+
   origin {
 
     domain_name = var.alb_dns_name
@@ -16,7 +18,7 @@ resource "aws_cloudfront_distribution" "main" {
 
       https_port = 443
 
-      origin_protocol_policy = "https-only"
+      origin_protocol_policy = "http-only"
 
       origin_ssl_protocols = ["TLSv1.2"]
 

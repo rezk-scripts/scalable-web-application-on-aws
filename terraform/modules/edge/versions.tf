@@ -1,16 +1,16 @@
-terraform {
+# terraform {
 
-  required_version = ">= 1.12.0"
-  required_providers {
+#   required_version = ">= 1.12.0"
+#   required_providers {
 
-    aws = {
+#     aws = {
 
-      source = "hashicorp/aws"
+#       source = "hashicorp/aws"
 
-      version = "~> 6.0"
+#       version = "~> 6.0"
 
-    }
+#     }
 
-  }
+#   }
 
-}
+# }
