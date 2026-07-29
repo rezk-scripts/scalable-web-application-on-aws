@@ -18,7 +18,7 @@ resource "aws_launch_template" "app" {
     name = var.instance_profile_name
   }
 
-    block_device_mappings {
+  block_device_mappings {
 
     device_name = "/dev/xvda"
 
@@ -36,7 +36,7 @@ resource "aws_launch_template" "app" {
 
   }
 
-    metadata_options {
+  metadata_options {
 
     http_endpoint = "enabled"
 
@@ -45,10 +45,10 @@ resource "aws_launch_template" "app" {
   }
   monitoring {
 
-  enabled = true
+    enabled = true
 
-}
-    tag_specifications {
+  }
+  tag_specifications {
 
     resource_type = "instance"
 

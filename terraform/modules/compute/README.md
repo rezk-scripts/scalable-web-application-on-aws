@@ -22,6 +22,7 @@ Instance lifecycle management is delegated to an Auto Scaling Group, which provi
 | Auto Scaling Group        | Maintains desired capacity and scales the application tier automatically. |
 | EC2 Instances             | Execute the application workload.                                         |
 
+
 ## Design Decisions
 
 ### High Availability Strategy

@@ -1,7 +1,7 @@
 resource "aws_db_parameter_group" "postgres" {
 
-  name = "${local.name_prefix}-postgres"
-  family = "postgres17"
+  name        = "${local.name_prefix}-postgres"
+  family      = "postgres17"
   description = "custom parameter group for PostgreSQL"
 
   tags = merge(

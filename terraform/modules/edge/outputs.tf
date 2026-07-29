@@ -1,28 +1,23 @@
-output "alb_arn" {
-  description = "Application Load Balancer ARN"
-  value       = aws_lb.app.arn
-}
+output "cloudfront_distribution_id" {
 
-output "target_group_arn" {
+  description = "ID of the CloudFront distribution."
 
-  description = "Application Target Group ARN"
-
-  value = aws_lb_target_group.app.arn
+  value = aws_cloudfront_distribution.main.id
 
 }
 
-output "alb_dns_name" {
+output "cloudfront_domain_name" {
 
-  description = "Application Load Balancer DNS"
+  description = "CloudFront distribution domain name."
 
-  value = aws_lb.app.dns_name
+  value = aws_cloudfront_distribution.main.domain_name
 
 }
 
-output "alb_zone_id" {
+output "cloudfront_hosted_zone_id" {
 
-  description = "Hosted Zone ID"
+  description = "CloudFront hosted zone ID."
 
-  value = aws_lb.app.zone_id
+  value = aws_cloudfront_distribution.main.hosted_zone_id
 
 }
