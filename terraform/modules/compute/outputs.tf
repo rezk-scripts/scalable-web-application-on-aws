@@ -40,3 +40,19 @@ output "autoscaling_group_name" {
   description = "Auto Scaling Group name."
   value       = aws_autoscaling_group.app.name
 }
+
+output "load_balancer_arn_suffix" {
+
+  description = "ALB ARN suffix."
+
+  value = aws_lb.app.arn_suffix
+
+}
+
+output "target_group_arn_suffix" {
+
+  description = "Target Group ARN suffix."
+
+  value = aws_lb_target_group.app.arn_suffix
+
+}

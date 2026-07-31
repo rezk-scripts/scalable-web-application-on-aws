@@ -15,3 +15,8 @@ output "db_identifier" {
   value       = aws_db_instance.postgres.identifier
 
 }
+
+output "db_instance_identifier" {
+  description = "RDS instance identifier."
+  value       = aws_db_instance.postgres.identifier
+}
