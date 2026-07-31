@@ -93,3 +93,21 @@ module "database" {
   db_password = var.db_password
 
 }
+
+module "monitoring" {
+
+  source = "../../modules/monitoring"
+
+  project_name = var.project_name
+  environment  = var.environment
+  aws_region   = var.aws_region
+
+  autoscaling_group_name   = module.compute.autoscaling_group_name
+  load_balancer_arn_suffix = module.compute.load_balancer_arn_suffix
+  target_group_arn_suffix  = module.compute.target_group_arn_suffix
+
+  db_instance_identifier = module.database.db_instance_identifier
+
+  cloudfront_distribution_id = module.edge.cloudfront_distribution_id
+
+}

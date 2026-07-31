@@ -21,3 +21,7 @@ output "cloudfront_hosted_zone_id" {
   value = aws_cloudfront_distribution.main.hosted_zone_id
 
 }
+
+output "waf_name" {
+  value = aws_wafv2_web_acl.main.name
+}
